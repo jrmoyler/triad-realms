@@ -92,6 +92,9 @@ SEALS.forEach((seal, index) => {
   seals.append(button);
 });
 
+const end = app.querySelector<HTMLDivElement>("#end");
+const endAct = app.querySelector<HTMLButtonElement>("#end-act");
+
 const game = new TriadWorld(canvas, renderHud);
 const stick = app.querySelector<HTMLDivElement>("#stick");
 const knob = app.querySelector<HTMLDivElement>("#knob");
@@ -149,8 +152,6 @@ window.addEventListener("keydown", (event) => {
   if (event.code === "KeyV" && !event.repeat) game.cycleStance();
 });
 
-const end = app.querySelector<HTMLDivElement>("#end");
-const endAct = app.querySelector<HTMLButtonElement>("#end-act");
 endAct?.addEventListener("click", () => {
   if (game.playing) return;
   const title = app.querySelector("#end-title")?.textContent;

@@ -208,6 +208,7 @@ export class TriadWorld {
     this.renderer.toneMappingExposure = 1.12;
     this.renderer.shadowMap.enabled = this.quality === "high";
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.domElement.style.pointerEvents = "none";
     this.scene.background = this.fogCol;
     this.scene.fog = new THREE.Fog(this.fogCol, 34, 168);
 
@@ -1423,6 +1424,8 @@ export class TriadWorld {
   }
 
   private pushHud(raw: number): void {
+    const live = this.playing && this.phase === "play" && !this.paused;
+    this.renderer.domElement.style.pointerEvents = live ? "auto" : "none";
     this.hudAcc += raw;
     if (this.hudAcc < 0.12) return;
     this.hudAcc = 0;
