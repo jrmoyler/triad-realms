@@ -1,23 +1,29 @@
-# Triad Realms
+# Triad Realms (Expanded)
 
-A unified 3D browser action-RPG prototype that brings together concepts from Ability-Matrix, Character-Forge, Combat-Dynamics, Arsenal-Forge, and Biome-Triad.
+Unified 3D browser action-RPG prototype drawing from Ability-Matrix elemental systems, Biome-Triad worlds, Combat-Dynamics combat feel, Arsenal-Forge concepts, and procedural techniques.
 
 ## Features
-- Procedural heightfield terrain with biome blending (forest, desert, coastal)
-- Elemental ability casting (Fire, Water, Earth, Storm) with cooldowns and energy
-- Real-time combat against steering enemies
-- Animated water plane and simple vegetation
+- 4 switchable biomes (Forest, Desert, Coastal, Volcanic) with sky/fog/water shifts
+- 6 elemental abilities with distinct damage, speed, and cooldowns
+- Dash (Q) and Heal (E)
+- Waves of enemies (normal + fast variants) with steering AI
+- Health/energy pickups
+- Procedural heightfield terrain + vegetation/rocks
+- Animated water
 - Third-person camera with pointer lock
 
 ## Play
-Open `index.html` in a modern browser (Chrome/Edge recommended).
+Open `index.html` or deploy via Vercel (vercel.json included).
 
 ### Controls
 - **WASD** / arrows: Move
-- **Mouse**: Look (click to lock pointer)
+- **Mouse**: Look (click canvas to lock)
 - **Shift**: Sprint
-- **1 / 2 / 3 / 4**: Cast elemental abilities
-- **Left Click**: Basic attack
+- **Q**: Dash
+- **E**: Heal
+- **1–6**: Elemental abilities
+- **Left Click**: Melee
+- **Tab**: Cycle biome
 - **Esc**: Unlock pointer
 
-This is a focused vertical slice / prototype. The source repositories remain the authoritative systems.
+This remains a focused vertical slice. Full source systems live in the original repositories.
