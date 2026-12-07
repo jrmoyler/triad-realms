@@ -1,29 +1,24 @@
-# Triad Realms (Expanded)
+# Triad Realms (Vite Modular)
 
-Unified 3D browser action-RPG prototype drawing from Ability-Matrix elemental systems, Biome-Triad worlds, Combat-Dynamics combat feel, Arsenal-Forge concepts, and procedural techniques.
+Expanded multi-file Vite + Three.js project unifying systems from Ability-Matrix, Biome-Triad, and Combat-Dynamics.
 
 ## Features
-- 4 switchable biomes (Forest, Desert, Coastal, Volcanic) with sky/fog/water shifts
-- 6 elemental abilities with distinct damage, speed, and cooldowns
-- Dash (Q) and Heal (E)
-- Waves of enemies (normal + fast variants) with steering AI
-- Health/energy pickups
-- Procedural heightfield terrain + vegetation/rocks
-- Animated water
-- Third-person camera with pointer lock
+- Modular architecture (Game, AbilitySystem, WaterSystem)
+- Custom GLSL water shader (waves + foam)
+- Richer ability VFX (projectiles + particle sparks)
+- Waves, pickups, dash, heal
+- Biome-ready structure
 
-## Play
-Open `index.html` or deploy via Vercel (vercel.json included).
+## Run
+```bash
+npm install
+npm run dev
+```
+
+## Deploy
+Vercel-ready (`vercel.json` uses static-build).
 
 ### Controls
-- **WASD** / arrows: Move
-- **Mouse**: Look (click canvas to lock)
-- **Shift**: Sprint
-- **Q**: Dash
-- **E**: Heal
-- **1–6**: Elemental abilities
-- **Left Click**: Melee
-- **Tab**: Cycle biome
-- **Esc**: Unlock pointer
+WASD move · Mouse look · 1-6 abilities · Q dash · E heal · Click melee
 
-This remains a focused vertical slice. Full source systems live in the original repositories.
+Full source packs remain in their original repositories; this is the unified playable prototype.
