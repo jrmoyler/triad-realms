@@ -26,7 +26,7 @@ type Foe = {
   kind: FoeKind;
   shrine: string;
   root: THREE.Group;
-  mats: THREE.MeshLambertMaterial[];
+  mats: THREE.Material[];
   hp: number;
   max: number;
   poise: number;
@@ -152,7 +152,7 @@ export class TriadWorld {
   private y = 0;
   private yaw = 0;
   private camYaw = 0.15;
-  private camPitch = 0.42;
+  private camPitch = 0.34;
   private speed = 0;
   private gait = 0;
   private hp = 100;
@@ -214,6 +214,9 @@ export class TriadWorld {
 
     const hemi = new THREE.HemisphereLight("#f0e2c4", "#2a3a30", 0.95);
     this.scene.add(hemi);
+    const rim = new THREE.DirectionalLight("#b7d4dc", 0.7);
+    rim.position.set(-12, 8, -14);
+    this.scene.add(rim);
     const sun = new THREE.DirectionalLight("#fff1d4", 1.45);
     sun.castShadow = this.quality === "high";
     sun.shadow.mapSize.set(1024, 1024);
@@ -644,7 +647,9 @@ export class TriadWorld {
       f.wet = Math.max(0, f.wet - dt);
       f.burn = Math.max(0, f.burn - dt);
       for (const mat of f.mats) {
-        mat.emissive.setHex(f.flash > 0 ? 0xfff2dd : 0x000000);
+        if (mat instanceof THREE.MeshLambertMaterial || mat instanceof THREE.MeshStandardMaterial) {
+          mat.emissive.setHex(f.flash > 0 ? 0xfff2dd : 0x000000);
+        }
       }
       if (f.stun > 0) {
         f.stun -= dt;
@@ -811,12 +816,12 @@ export class TriadWorld {
   }
 
   private updateCamera(raw: number): void {
-    const dist = this.quality === "low" ? 9.2 : 8.3;
+    const dist = this.quality === "low" ? 6.3 : 7.1;
     const horiz = Math.cos(this.camPitch) * dist;
     const lift = Math.sin(this.camPitch) * dist;
     this.camDesired.set(
       this.x + Math.sin(this.camYaw) * horiz,
-      this.y + 1.45 + lift,
+      this.y + 1.2 + lift,
       this.z + Math.cos(this.camYaw) * horiz,
     );
     const ground = sampleHeight(this.camDesired.x, this.camDesired.z) + 0.8;
@@ -831,7 +836,7 @@ export class TriadWorld {
       Math.cos(this.time * 24) * amp * 0.32,
     );
     this.camera.position.copy(this.camPos).add(this.shake);
-    this.camera.lookAt(this.x, this.y + 1.3, this.z);
+    this.camera.lookAt(this.x, this.y + 1.15, this.z);
     if (this.sun) {
       this.sun.position.set(this.x + 18, this.y + 28, this.z + 10);
       this.sun.target.position.set(this.x, this.y, this.z);
@@ -886,31 +891,56 @@ export class TriadWorld {
     });
     this.clothMat = cloth;
     const g = new THREE.Group();
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.52, 4, 8), cloth);
-    torso.position.y = 1.12;
+    const shade = new THREE.Mesh(
+      new THREE.CircleGeometry(0.48, 16),
+      new THREE.MeshBasicMaterial({ color: "#0c1210", transparent: true, opacity: 0.4, depthWrite: false }),
+    );
+    shade.rotation.x = -Math.PI / 2;
+    shade.position.y = 0.035;
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.38, 4, 8), cloth);
+    torso.position.y = 1.18;
     torso.castShadow = true;
-    torso.userData.ownMat = false;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), skin);
-    head.position.y = 1.68;
+    const shoulders = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 0.26), cloth);
+    shoulders.position.y = 1.4;
+    shoulders.castShadow = true;
+    const hem = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 0.5, 8), cloth);
+    hem.position.y = 0.8;
+    hem.castShadow = true;
+    const belt = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 6, 12), trim);
+    belt.rotation.x = Math.PI / 2;
+    belt.position.y = 1.02;
+    const hood = new THREE.Mesh(new THREE.SphereGeometry(0.23, 12, 10), cloth);
+    hood.scale.set(1.02, 1.08, 1.08);
+    hood.position.set(0, 1.66, -0.03);
+    hood.castShadow = true;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), skin);
+    head.position.set(0, 1.64, 0.1);
     head.castShadow = true;
-    const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.85, 7), cloth);
-    cloak.position.y = 1.02;
+    const off = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.26, 3, 6), cloth);
+    off.position.set(0.3, 1.16, 0.02);
+    off.rotation.z = 0.4;
+    off.castShadow = true;
     const legL = new THREE.Group();
     const legR = new THREE.Group();
-    const legGeo = new THREE.CapsuleGeometry(0.09, 0.42, 3, 6);
+    const legGeo = new THREE.CapsuleGeometry(0.07, 0.36, 3, 6);
+    const bootGeo = new THREE.BoxGeometry(0.12, 0.08, 0.2);
     const lMesh = new THREE.Mesh(legGeo, cloth);
-    lMesh.position.y = -0.32;
+    lMesh.position.y = -0.28;
     const rMesh = new THREE.Mesh(legGeo, cloth);
-    rMesh.position.y = -0.32;
-    legL.add(lMesh);
-    legR.add(rMesh);
-    legL.position.set(-0.14, 0.72, 0);
-    legR.position.set(0.14, 0.72, 0);
+    rMesh.position.y = -0.28;
+    const lBoot = new THREE.Mesh(bootGeo, trim);
+    lBoot.position.set(0, -0.5, 0.03);
+    const rBoot = new THREE.Mesh(bootGeo, trim);
+    rBoot.position.set(0, -0.5, 0.03);
+    legL.add(lMesh, lBoot);
+    legR.add(rMesh, rBoot);
+    legL.position.set(-0.12, 0.74, 0);
+    legR.position.set(0.12, 0.74, 0);
     const hand = new THREE.Group();
-    hand.position.set(-0.34, 1.12, 0.12);
+    hand.position.set(-0.4, 1.22, 0.1);
     const weapons = this.buildWeapons(trim, cloth);
     for (const id of Object.keys(weapons) as WeaponId[]) hand.add(weapons[id]);
-    g.add(torso, head, cloak, legL, legR, hand);
+    g.add(shade, torso, shoulders, hem, belt, hood, head, off, legL, legR, hand);
     this.hero = g;
     this.hand = hand;
     this.legL = legL;
@@ -926,22 +956,32 @@ export class TriadWorld {
       for (const p of parts) g.add(p);
       return g;
     };
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 1.55, 6), trim);
+    const wood = new THREE.MeshStandardMaterial({ color: "#3a2a22", roughness: 0.78 });
+    const glow = new THREE.MeshStandardMaterial({
+      color: "#f3e2b0",
+      emissive: "#e0b15a",
+      emissiveIntensity: 0.7,
+      roughness: 0.28,
+      metalness: 0.35,
+    });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 1.75, 6), wood);
     shaft.rotation.x = Math.PI / 2;
-    shaft.position.z = 0.45;
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.28, 6), trim);
+    shaft.position.z = 0.55;
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.38, 6), trim);
     tip.rotation.x = Math.PI / 2;
-    tip.position.z = 1.25;
-    const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 1.25, 6), cloth);
+    tip.position.z = 1.48;
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.035, 0.045), trim);
+    guard.position.z = 1.24;
+    const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.036, 1.5, 6), wood);
     staff.rotation.x = Math.PI / 2;
-    staff.position.z = 0.35;
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), trim);
-    gem.position.z = 1.05;
-    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.28, 6), cloth);
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.95), trim);
-    blade.position.z = 0.7;
+    staff.position.z = 0.42;
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), glow);
+    gem.position.z = 1.2;
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 0.26, 6), wood);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.2, 1.12), trim);
+    blade.position.set(0, 0.02, 0.72);
     return {
-      spear: make([shaft, tip]),
+      spear: make([shaft, tip, guard]),
       catalyst: make([staff, gem]),
       blade: make([grip, blade]),
     };
@@ -971,15 +1011,36 @@ export class TriadWorld {
       x = shrine.x + 3.5;
       z = shrine.z + 2.2;
     }
-    const color = shrine.biome === "ash" ? "#7a4034" : shrine.biome === "grove" ? "#3c6240" : "#2a6572";
-    const mat = new THREE.MeshLambertMaterial({ color });
+    const color = shrine.biome === "ash" ? "#6a342c" : shrine.biome === "grove" ? "#243f2c" : "#163e48";
+    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.74, metalness: 0.06 });
+    const skin = new THREE.MeshStandardMaterial({ color: "#e4cbb0", roughness: 0.58 });
+    const mark = new THREE.MeshStandardMaterial({
+      color: shrine.biome === "ash" ? "#e0b15a" : shrine.biome === "grove" ? "#d5e2c4" : "#8fd0d8",
+      emissive: shrine.biome === "ash" ? "#c85a32" : "#14343c",
+      emissiveIntensity: 0.28,
+      roughness: 0.42,
+    });
     const root = new THREE.Group();
-    const scale = kind === "warden" ? 1.38 : kind === "caster" ? 0.92 : 1;
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28 * scale, 0.55 * scale, 4, 8), mat);
-    body.position.y = 0.85 * scale;
-    body.castShadow = this.quality === "high";
-    root.add(body);
-    const mats = [mat];
+    const scale = kind === "warden" ? 1.34 : kind === "caster" ? 0.9 : 1;
+    const cast = this.quality === "high";
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2 * scale, 0.46 * scale, 4, 8), mat);
+    body.position.y = 0.9 * scale;
+    body.castShadow = cast;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.15 * scale, 10, 8), skin);
+    head.position.y = 1.38 * scale;
+    head.castShadow = cast;
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(0.2 * scale, 0.05 * scale, 0.06), mat);
+    brow.position.set(0, 1.42 * scale, 0.11 * scale);
+    const pauldron = new THREE.Mesh(new THREE.BoxGeometry(0.5 * scale, 0.07, 0.14), mark);
+    pauldron.position.y = 1.18 * scale;
+    const shadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.4 * scale, 12),
+      new THREE.MeshBasicMaterial({ color: "#0c1210", transparent: true, opacity: 0.38, depthWrite: false }),
+    );
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.y = 0.04;
+    root.add(shadow, body, head, brow, pauldron);
+    const mats = [mat, skin, mark, shadow.material as THREE.Material];
     if (kind === "warden") {
       const hornMat = new THREE.MeshLambertMaterial({ color: "#e7d7b0" });
       const horn = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.35, 5), hornMat);
@@ -990,7 +1051,7 @@ export class TriadWorld {
     if (kind === "caster") {
       const coreMat = new THREE.MeshLambertMaterial({ color: "#f0d78c", emissive: "#c85a32", emissiveIntensity: 0.4 });
       const core = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), coreMat);
-      core.position.y = 1.15;
+      core.position.y = 1.62 * scale;
       root.add(core);
       mats.push(coreMat);
     }

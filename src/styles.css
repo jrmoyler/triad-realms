@@ -11,9 +11,9 @@ button { cursor: pointer; }
 canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; touch-action: none; }
 .veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, #121614 130%); opacity: 0.42; }
 .panel { pointer-events: auto; background: rgb(27 36 32 / 0.9); border: 1px solid #31403a; border-radius: 0.85rem; }
-.hud-left { position: absolute; top: 0; left: 0; width: 11rem; padding: 0.5rem; }
-.hud-right { position: absolute; top: 0; right: 0; max-width: 11rem; padding: 0.5rem; text-align: right; }
-.hud-bottom { position: absolute; right: 0; bottom: 0; left: 0; display: flex; align-items: end; gap: 0.5rem; padding: 0.5rem; padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+.hud-left { position: absolute; top: 0; left: 0; width: 10.2rem; padding: 0.45rem; z-index: 2; }
+.hud-right { position: absolute; top: 0; right: 0; max-width: 8.6rem; padding: 0.45rem; text-align: right; z-index: 2; }
+.hud-bottom { position: absolute; right: 0; bottom: 0; left: 0; z-index: 3; display: flex; align-items: end; gap: 0.35rem; padding: 0.4rem; padding-bottom: max(0.4rem, env(safe-area-inset-bottom)); }
 .bars { display: grid; gap: 0.3rem; font-size: 0.75rem; }
 .bar { height: 0.45rem; background: #121614; border-radius: 99px; overflow: hidden; }
 .bar > span { display: block; height: 100%; }
@@ -29,13 +29,15 @@ h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 560; margin: 0.2rem
 .lineages button, .seals button, .actions button, .primary, .ghost { min-height: 44px; border-radius: 0.7rem; border: 1px solid #31403a; background: #121614; }
 .lineages button[aria-pressed="true"] { border-color: #c6a15a; }
 .primary { background: #c6a15a; color: #121614; border: 0; padding: 0 1rem; font-weight: 640; }
-.seals { pointer-events: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; flex: 1; min-width: 0; }
-.seals button { font-size: 0.75rem; padding: 0; }
+.seals { pointer-events: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.28rem; flex: 1; min-width: 0; }
+.seals button { font-size: 0.8rem; padding: 0; min-width: 0; }
 .seals button:disabled { opacity: 0.45; }
-.actions { pointer-events: auto; display: flex; flex-direction: column; gap: 0.25rem; }
-.stick { pointer-events: auto; width: 7rem; height: 7rem; border-radius: 99px; border: 1px solid #31403a; background: rgb(18 22 20 / 0.75); position: relative; touch-action: none; flex: none; }
-.knob { position: absolute; width: 3rem; height: 3rem; border-radius: 99px; background: #c6a15a; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.toast { position: absolute; top: 5.5rem; left: 50%; transform: translateX(-50%); padding: 0.4rem 0.8rem; border-radius: 99px; }
+.actions { pointer-events: auto; display: flex; flex: none; flex-direction: column; gap: 0.28rem; width: 4.15rem; }
+.actions button { width: 100%; padding: 0 0.15rem; font-size: 0.78rem; }
+#cut { background: #c6a15a; color: #121614; border: 0; font-weight: 640; }
+.stick { pointer-events: auto; width: 5.6rem; height: 5.6rem; border-radius: 99px; border: 1px solid #31403a; background: rgb(18 22 20 / 0.75); position: relative; touch-action: none; flex: none; }
+.knob { position: absolute; width: 2.25rem; height: 2.25rem; border-radius: 99px; background: #c6a15a; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.toast { position: absolute; top: 10.85rem; left: 50%; z-index: 6; max-width: calc(100% - 1.2rem); transform: translateX(-50%); padding: 0.4rem 0.8rem; border-radius: 99px; text-align: center; pointer-events: none; }
 .modal { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgb(18 22 20 / 0.45); }
 [hidden] { display: none !important; }
 input { width: 100%; background: #121614; border: 1px solid #31403a; border-radius: 0.7rem; padding: 0.5rem 0.7rem; }

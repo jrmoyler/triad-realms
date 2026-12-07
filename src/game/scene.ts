@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { SHRINES } from "./content";
-import { biomeAt, sampleHeight, WATER_Y } from "./noise";
+import { biomeAt, sampleHeight, valueNoise, WATER_Y } from "./noise";
 
 export type Solid = { x: number; z: number; r: number };
 
@@ -114,7 +114,10 @@ export function buildIsland(scene: THREE.Scene, quality: "high" | "low"): Island
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
-  const tint = new THREE.Color();
+  const tideLo = new THREE.Color("#2a5c3c");
+  const tideHi = new THREE.Color("#5e8a4e");
+  const groveLo = new THREE.Color("#234a34");
+  const groveHi = new THREE.Color("#3f6b48");
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const z = pos.getZ(i);
@@ -122,11 +125,16 @@ export function buildIsland(scene: THREE.Scene, quality: "high" | "low"): Island
     pos.setY(i, h);
     const biome = biomeAt(x, z);
     const slope = Math.abs(sampleHeight(x + 1.4, z) - h) + Math.abs(sampleHeight(x, z + 1.4) - h);
+    const tint = new THREE.Color();
+    const n = valueNoise(x * 0.08, z * 0.08);
     if (h < WATER_Y + 0.4) paint("#cbb892", tint);
     else if (slope > 1.35) paint("#6a645c", tint);
     else if (biome === "ash") paint(h > 7.5 ? "#5a433c" : "#7d4a3c", tint);
-    else if (biome === "grove") paint("#2f5c40", tint);
-    else paint(h > 5.5 ? "#4a6840" : "#3c7a4e", tint);
+    else if (biome === "grove") {
+      tint.copy(groveLo).lerp(groveHi, n);
+    } else {
+      tint.copy(h > 5.5 ? tideHi : tideLo).lerp(h > 5.5 ? tideLo : tideHi, n * 0.85);
+    }
     colors[i * 3] = tint.r;
     colors[i * 3 + 1] = tint.g;
     colors[i * 3 + 2] = tint.b;

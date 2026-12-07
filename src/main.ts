@@ -110,7 +110,7 @@ function moveStick(clientX: number, clientY: number) {
     x /= mag;
     y /= mag;
   }
-  knob.style.transform = `translate(calc(-50% + ${x * 28}px), calc(-50% + ${-y * 28}px))`;
+  knob.style.transform = `translate(calc(-50% + ${x * 22}px), calc(-50% + ${-y * 22}px))`;
   game.setStick(x, y, true);
 }
 
